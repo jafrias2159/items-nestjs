@@ -1,0 +1,18 @@
+version: '3'
+name: items-Stack!
+services:
+  db:
+    image: postgres:14.4
+    restart: always
+    container_name: items-postgres
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRESS_DB: ${DB_NAME}
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgress_data:
+    driver: local
