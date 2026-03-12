@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateItemInput, UpdateItemInput } from './dto/inputs/';
 import { Item } from './entities/item.entity';
 import { Repository } from 'typeorm';
@@ -16,16 +16,30 @@ export class ItemsService {
     return await this.itemsRepository.save(item);
   }
 
-  findAll() {
-    return `This action returns all items`;
+  findAll(): Promise<Item[]> {
+    const allItems = this.itemsRepository.find();
+    return allItems;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} item`;
+  async findOne(id: string): Promise<Item> {
+    const item = await this.itemsRepository.findOne({
+      where: {
+        id,
+      },
+    });
+
+    if (!item)
+      throw new NotFoundException(`Error, item with id ${id} does not exist`);
+    return item;
   }
 
-  update(id: number, updateItemInput: UpdateItemInput) {
-    return `This action updates a #${id} item`;
+  async update(id: string, updateItemInput: UpdateItemInput): Promise<Item> {
+    const item = await this.itemsRepository.preload(updateItemInput);
+
+    if (!item)
+      throw new NotFoundException(`Error, item with id ${id} does not exist`);
+
+    return this.itemsRepository.save(item);
   }
 
   remove(id: number) {
